@@ -2,11 +2,36 @@ import json
 import os
 import urllib.request
 import urllib.parse
-from flask import Flask, render_template, send_from_directory, jsonify
+from flask import Flask, render_template, send_from_directory, jsonify, request, redirect, url_for, session, flash
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
 
 CACHE_STAZIONI = 'cache_stazioni.json'
 
 app = Flask(__name__)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///aegis.db'
+app.secret_key = 'aeioUuoieA'
+db = SQLAlchemy(app)
+
+class Utente(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password = db.Column(db.String(256), nullable=False)
+
+class Segnalazione(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    stazione_id = db.Column(db.String(80), nullable=False)
+    stazione_nome = db.Column(db.String(150), nullable=False)
+    categoria = db.Column(db.String(100), nullable=False)
+    gravita = db.Column(db.String(20), nullable=False)
+    descrizione = db.Column(db.Text)
+    utente_id = db.Column(db.Integer, db.ForeignKey('utente.id'), nullable=False)
+
+with app.app_context():
+    db.create_all()
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -15,8 +40,32 @@ def index():
 def login():
     return render_template('login.html')
 
-@app.route('/register')
+@app.route('/register', methods=['GET', 'POST'])
 def register():
+    if request.method == 'POST':
+        nome = request.form.get('nome', '').strip()
+        cognome = request.form.get('cognome', '').strip()
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+
+        esistente = Utente.query.filter_by(email=email).first()
+        if esistente:
+            flash('Email già registrata')
+            return render_template('register.html')
+
+
+        nuovo = Utente(
+        username=f"{nome} {cognome}".strip(),
+        email=email,
+        password=generate_password_hash(password)
+       )
+        db.session.add(nuovo)
+        db.session.commit()
+
+        session['user_id'] = nuovo.id
+        session['username'] = nuovo.username
+        return redirect(url_for('index'))
+
     return render_template('register.html')
 
 @app.route('/conferma')
