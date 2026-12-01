@@ -62,10 +62,25 @@
                         </select>
                         <label for="stazione-altro" id="label-stazione-altro" hidden>Nome della stazione</label>
                         <input type="text" id="stazione-altro" name="stazione_altro" placeholder="Scrivi il nome della stazione" hidden>
+                        <label for="categoria">Categoria del problema</label>
+                    <select id="categoria" name="categoria" required>
+                        <option value="">-- Scegli una categoria --</option>
+                        <option value="ascensore_scale">Ascensore o scale mobili</option>
+                        <option value="rampe_percorsi">Rampe, marciapiedi o percorsi tattili</option>
+                        <option value="banchine_treni">Accessibilità banchine o mezzi</option>
+                        <option value="altro">Altro</option>
+                    </select>
 
+                    <label for="gravita">Gravità</label>
+                    <select id="gravita" name="gravita" required>
+                        <option value="">-- Scegli la gravità --</option>
+                        <option value="lieve">Lieve</option>
+                        <option value="moderata">Moderata</option>
+                        <option value="critica">Critica</option>
+                    </select>
                         <label for="descrizione">Descrizione del problema</label>
                         <textarea id="descrizione" name="descrizione" required></textarea>
-
+                        <p id="esito-segnalazione" role="status" aria-live="polite" hidden></p>
                         <button type="submit" id="btn-invia">Invia segnalazione</button>
                     </form>
                 </section>

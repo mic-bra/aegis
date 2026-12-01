@@ -1,18 +1,41 @@
 const boxAccesso = document.getElementById("box-accesso");
 const voceEsci = document.getElementById("voce-esci");
 const bottoneEsci = document.getElementById("btn-esci");
-const utenteLoggato = JSON.parse(localStorage.getItem("utenteLoggato"));
 
-if (utenteLoggato !== null) {
-    boxAccesso.hidden = true; //accedi e registrati hidden
-    voceEsci.hidden = false; //mostra esci nel menu
+let utenteAutenticato = false;
+
+async function aggiornaStatoAccesso() {
+    try {
+        const risposta = await fetch("/api/sessione");
+        const dati = await risposta.json();
+        utenteAutenticato = Boolean(dati.autenticato);
+    } catch (errore) {
+        utenteAutenticato = false;
+    }
+
+    if (utenteAutenticato) {
+        if (boxAccesso) boxAccesso.hidden = true;
+        if (voceEsci) voceEsci.hidden = false;
+        if (avvisoAccesso) avvisoAccesso.hidden = true;
+        if (bottoneInvia) bottoneInvia.disabled = false;
+    } else {
+        if (boxAccesso) boxAccesso.hidden = false;
+        if (voceEsci) voceEsci.hidden = true;
+        if (avvisoAccesso) avvisoAccesso.hidden = false;
+        if (bottoneInvia) bottoneInvia.disabled = true;
+    }
 }
 
-bottoneEsci.addEventListener("click", function (event) {
-    event.preventDefault();
-    localStorage.removeItem("utenteLoggato"); //cancella accesso
-    window.location.reload(); //ricarica home
-});
+if (bottoneEsci) {
+    bottoneEsci.addEventListener("click", async function (event) {
+        event.preventDefault();
+        try {
+            await fetch("/logout", { method: "POST" });
+        } finally {
+            window.location.href = "/";
+        }
+    });
+}
 
 const map = L.map("map").setView([40.8518, 14.2681], 13);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -40,6 +63,7 @@ linkSegnala.addEventListener("click", function (event) {
     sezioneMappa.hidden = true;
     sezioneNotizie.hidden = true;
     sezioneSegnala.hidden = false;
+    aggiornaStatoAccesso();
 });
 
 linkNotizie.addEventListener("click", function (event) {
@@ -47,7 +71,7 @@ linkNotizie.addEventListener("click", function (event) {
     sezioneMappa.hidden = true;
     sezioneSegnala.hidden = true;
     sezioneNotizie.hidden = false;
-    aggiornaBacheca();   //aggiorna la bacheca
+    aggiornaBacheca();
 });
 
 const selectStazione = document.getElementById("stazione");
@@ -66,13 +90,13 @@ selectStazione.addEventListener("change", function () {
     }
 });
 
-const stazioni = [];   //si riempie con i dati di OpenStreetMap
+const stazioni = [];
 
 const datalistaStazioni = document.getElementById("lista-stazioni");
 const listaStazioniUI = document.getElementById("lista-stazioni-ui");
 
 const formRicerca = document.querySelector("#sezione-mappa form");
-const inputRicerca = document.getElementById("cerca-stazione");   //prendere un elemento tramite id
+const inputRicerca = document.getElementById("cerca-stazione");
 
 formRicerca.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -98,129 +122,169 @@ formRicerca.addEventListener("submit", function (event) {
 });
 
 const formSegnala = document.getElementById("form-segnala");
+const selectCategoria = document.getElementById("categoria");
+const selectGravita = document.getElementById("gravita");
 const textareaDescrizione = document.getElementById("descrizione");
+const esitoSegnalazione = document.getElementById("esito-segnalazione");
 const avvisoAccesso = document.getElementById("avviso-accesso");
 const bottoneInvia = document.getElementById("btn-invia");
 const bacheca = document.getElementById("bacheca");
 const statoBacheca = document.getElementById("stato-bacheca");
-let ultimoContenuto = null;   //ricorda cosa c'era l'ultima volta, per ridisegnare solo se cambia
 
-if (utenteLoggato === null) {
-    avvisoAccesso.hidden = false;    //spiega perché non si può inviare segnalaziome
-    bottoneInvia.disabled = true;    //blocca il pulsante
+let segnalazioniCache = [];
+let ultimoContenuto = null;
+let ultimoContenutoMarker = null;
+
+function mostraEsitoSegnalazione(testo, isErrore = false) {
+    if (!esitoSegnalazione) return;
+    esitoSegnalazione.textContent = testo;
+    esitoSegnalazione.hidden = false;
+    esitoSegnalazione.dataset.stato = isErrore ? "errore" : "ok";
 }
 
-formSegnala.addEventListener("submit", function (event) {
+formSegnala.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (utenteLoggato === null) return;
+    if (esitoSegnalazione) esitoSegnalazione.hidden = true;
 
-    let nomeStazione;
-    if (selectStazione.value === "altro") {
-        nomeStazione = inputAltro.value.trim();
-    } else {
-        nomeStazione = selectStazione.options[selectStazione.selectedIndex].text;
-    }
-    const descrizione = textareaDescrizione.value.trim();
-    if (nomeStazione === "" || descrizione === "") return;
-
-    let autore = utenteLoggato.nome;
-    if (utenteLoggato.cognome) {
-        autore = autore + " " + utenteLoggato.cognome.charAt(0) + ".";
-    }
-
-    const nuovaSegnalazione = {
-        utente: autore,
-        stazione: nomeStazione,
-        descrizione: descrizione,
-        data: Date.now() //data e ora in millisecondi
-    };
-
-    const segnalazioni = JSON.parse(localStorage.getItem("segnalazioni")) || [];
-    segnalazioni.unshift(nuovaSegnalazione); //unshift = la mette per prima
-    localStorage.setItem("segnalazioni", JSON.stringify(segnalazioni));
-
-    formSegnala.reset();//svuota il form
-    inputAltro.hidden = true;
-    if (labelAltro) labelAltro.hidden = true;
-    inputAltro.required = false;
-
-    aggiornaBacheca();
-    aggiornaMarker();   //aggiorna i segnaposti sulla mappa
-    if (trovaStazione(nomeStazione) === null) {
-        alert("Segnalazione inviata. Questa stazione non è ancora sulla mappa: la trovi nelle Notizie ma non ha un segnaposto.");
-    }
-    sezioneSegnala.hidden = true; //mostra la bacheca con la nuova segnalazione
-    sezioneNotizie.hidden = false;
-});
-
-function aggiornaBacheca() {
-    const salvato = localStorage.getItem("segnalazioni") || "[]";
-    if (salvato === ultimoContenuto) return;//nulla di nuovo: non fa niente
-    ultimoContenuto = salvato;
-
-    const segnalazioni = JSON.parse(salvato);
-    bacheca.innerHTML = "";   //svuota la bacheca
-
-    if (segnalazioni.length === 0) {
-        const vuoto = document.createElement("p");
-        vuoto.textContent = "Nessuna segnalazione per ora.";
-        bacheca.appendChild(vuoto);
-        statoBacheca.textContent = "0 segnalazioni";
+    if (!utenteAutenticato) {
+        if (avvisoAccesso) avvisoAccesso.hidden = false;
         return;
     }
 
-    segnalazioni.forEach(function (segnalazione) {
-        const riquadro = document.createElement("article");
-        riquadro.className = "segnalazione";
+    let stazioneId = "";
+    let nomeStazione = "";
 
-        const info = document.createElement("p");
-        info.className = "segnalazione-info";
-        const autore = document.createElement("strong");
-        autore.textContent = segnalazione.utente;
-        const data = new Date(segnalazione.data).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
-        info.appendChild(autore);
-        info.appendChild(document.createTextNode(" · " + segnalazione.stazione + " · " + data));
-
-        const testo = document.createElement("p");
-        testo.textContent = segnalazione.descrizione;   //textContent e non innerHTML: il testo scritto dall'utente non può inserire codice
-
-        riquadro.appendChild(info);
-        riquadro.appendChild(testo);
-        bacheca.appendChild(riquadro);
-    });
-
-    if (segnalazioni.length === 1) {
-        statoBacheca.textContent = "1 segnalazione";
+    if (selectStazione.value === "altro") {
+        nomeStazione = inputAltro.value.trim();
+        stazioneId = "altro_" + nomeStazione.toLowerCase().replace(/[^a-z0-9]+/g, "_");
     } else {
-        statoBacheca.textContent = segnalazioni.length + " segnalazioni";
+        nomeStazione = selectStazione.options[selectStazione.selectedIndex].text.trim();
+        const stazioneTrovata = stazioni.find((s) => s.nome === nomeStazione);
+        stazioneId = stazioneTrovata ? String(stazioneTrovata.id) : selectStazione.value;
+    }
+
+    const categoria = selectCategoria ? selectCategoria.value.trim() : "";
+    const gravita = selectGravita ? selectGravita.value.trim() : "";
+    const descrizione = textareaDescrizione.value.trim();
+
+    if (!stazioneId || !nomeStazione || !categoria || !gravita || !descrizione) {
+        mostraEsitoSegnalazione("Compila tutti i campi obbligatori prima di inviare.", true);
+        return;
+    }
+
+    try {
+        const risposta = await fetch("/api/segnalazioni", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                stazione_id: stazioneId,
+                stazione_nome: nomeStazione,
+                categoria: categoria,
+                gravita: gravita,
+                descrizione: descrizione
+            })
+        });
+
+        const dati = await risposta.json();
+
+        if (risposta.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+
+        if (!risposta.ok) {
+            mostraEsitoSegnalazione(dati.errore || "Errore durante l'invio della segnalazione.", true);
+            return;
+        }
+
+        formSegnala.reset();
+        inputAltro.hidden = true;
+        if (labelAltro) labelAltro.hidden = true;
+        inputAltro.required = false;
+
+        ultimoContenuto = null;
+        ultimoContenutoMarker = null;
+        await aggiornaBacheca();
+        aggiornaMarker();
+
+        sezioneSegnala.hidden = true;
+        sezioneNotizie.hidden = false;
+    } catch (errore) {
+        mostraEsitoSegnalazione("Errore di rete durante l'invio della segnalazione.", true);
+    }
+});
+
+async function caricaSegnalazioniDaServer() {
+    const risposta = await fetch("/api/segnalazioni");
+    if (!risposta.ok) {
+        throw new Error("Errore HTTP " + risposta.status);
+    }
+    return await risposta.json();
+}
+
+async function aggiornaBacheca() {
+    try {
+        const segnalazioni = await caricaSegnalazioniDaServer();
+        segnalazioniCache = segnalazioni;
+
+        const firma = JSON.stringify(segnalazioni);
+        if (firma === ultimoContenuto) return;
+        ultimoContenuto = firma;
+
+        bacheca.innerHTML = "";
+
+        if (segnalazioni.length === 0) {
+            const vuoto = document.createElement("p");
+            vuoto.textContent = "Nessuna segnalazione per ora.";
+            bacheca.appendChild(vuoto);
+            statoBacheca.textContent = "0 segnalazioni";
+            return;
+        }
+
+        segnalazioni.forEach(function (segnalazione) {
+            const riquadro = document.createElement("article");
+            riquadro.className = "segnalazione";
+
+            const info = document.createElement("p");
+            info.className = "segnalazione-info";
+            const nomeStaz = document.createElement("strong");
+            nomeStaz.textContent = segnalazione.stazione_nome;
+            info.appendChild(nomeStaz);
+            info.appendChild(document.createTextNode(" · Gravità: " + segnalazione.gravita));
+
+            const testo = document.createElement("p");
+            testo.textContent = segnalazione.descrizione || "";
+
+            riquadro.appendChild(info);
+            riquadro.appendChild(testo);
+            bacheca.appendChild(riquadro);
+        });
+
+        statoBacheca.textContent = segnalazioni.length === 1
+            ? "1 segnalazione"
+            : segnalazioni.length + " segnalazioni";
+    } catch (errore) {
+        statoBacheca.textContent = "Impossibile caricare le segnalazioni dal server.";
     }
 }
 
-aggiornaBacheca();
-setInterval(function () {
-    aggiornaBacheca();
-    aggiornaMarker();
-}, 3000);
+const SOGLIA_ARANCIONE = 3;
+const SOGLIA_ROSSO = 6;
 
-const SOGLIA_ARANCIONE = 3;   //+ 3 segnalazioni il segnaposto diventa arancione
-const SOGLIA_ROSSO = 6;       //+ 6 segnalazioni diventa rosso (sotto 3 è giallo)
-let ultimoContenutoMarker = null;
-
-//collega il nome scritto nella segnalazione a una stazione dell'array "stazioni" (null se non la trova)
 function trovaStazione(testo) {
-    const cercato = testo.trim().toLowerCase();
+    const cercato = String(testo || "").trim().toLowerCase();
     if (cercato === "") return null;
 
-    for (let i = 0; i < stazioni.length; i++) { //1) nome identico
+    for (let i = 0; i < stazioni.length; i++) {
         if (stazioni[i].nome.toLowerCase() === cercato) return stazioni[i];
     }
 
-    const simili = stazioni.filter(function (stazione) { //2) un solo nome lo contiene ("garibaldi")
+    const simili = stazioni.filter(function (stazione) {
         return stazione.nome.toLowerCase().includes(cercato);
     });
     if (simili.length === 1) return simili[0];
 
-    return null; //nessuna stazione, oppure troppo generico (es. "napoli")
+    return null;
 }
 
 function creaIcona(numero) {
@@ -230,7 +294,7 @@ function creaIcona(numero) {
     } else if (numero >= SOGLIA_ARANCIONE) {
         colore = "arancione";
     }
-    return L.divIcon({  //icona disegnata un cerchio colorato col numero dentro
+    return L.divIcon({
         className: "segnaposto segnaposto-" + colore,
         html: String(numero),
         iconSize: [34, 34],
@@ -239,35 +303,33 @@ function creaIcona(numero) {
 }
 
 function aggiornaMarker() {
-    const salvato = localStorage.getItem("segnalazioni") || "[]";
-    if (salvato === ultimoContenutoMarker) return;  //non disegna niente se non ci sono novita
-    ultimoContenutoMarker = salvato;
-
-    const segnalazioni = JSON.parse(salvato);
+    const firma = JSON.stringify(segnalazioniCache);
+    if (firma === ultimoContenutoMarker) return;
+    ultimoContenutoMarker = firma;
 
     stazioni.forEach(function (stazione) {
-        stazione.numeroSegnalazioni = 0;  //riparte da zero per ogni stazione
+        stazione.numeroSegnalazioni = 0;
     });
 
-    segnalazioni.forEach(function (segnalazione) {
-        const stazione = trovaStazione(segnalazione.stazione);
+    segnalazioniCache.forEach(function (segnalazione) {
+        const stazione = trovaStazione(segnalazione.stazione_nome);
         if (stazione !== null) {
-            stazione.numeroSegnalazioni++;  //+1
+            stazione.numeroSegnalazioni++;
         }
     });
 
     stazioni.forEach(function (stazione) {
         if (stazione.marker) {
-            map.removeLayer(stazione.marker);  //toglie il segnaposto vecchio (se c'è)
+            map.removeLayer(stazione.marker);
         }
         const numero = stazione.numeroSegnalazioni;
         let testoPopup = `<strong>${escapi(stazione.nome)}</strong><br>${stazione.stato}<br>${stazione.fonte}`;
 
-        if (numero === 0) {  //nessuna segnalazione: segnaposto normale
+        if (numero === 0) {
             stazione.marker = L.marker([stazione.lat, stazione.lng])
                 .addTo(map)
                 .bindPopup(testoPopup);
-        } else {  //almeno una: segnaposto colorato col numero
+        } else {
             let scritta = numero + " segnalazioni";
             if (numero === 1) scritta = "1 segnalazione";
             testoPopup += `<br><strong>${scritta}</strong> degli utenti`;
@@ -284,26 +346,23 @@ function aggiornaMarker() {
     aggiornaListaStazioniUI();
 }
 
-aggiornaMarker();//li disegna appena si apre la pagina
-
-//stazioni api
-const URL_OVERPASS = "https://overpass-api.de/api/interpreter";
-const AREA = "40.78,14.10,40.95,14.40"; //zona di Napoli: sud, ovest, nord, est
-const DURATA_CACHE = 24 * 60 * 60 * 1000;//i dati scaricati restano validi 24 ore (in millisecondi)
-const ANNI_VALIDITA = 3;//un dato più vecchio di 3 anni diventa "sconosciuto"
+const DURATA_CACHE = 24 * 60 * 60 * 1000;
+const ANNI_VALIDITA = 3;
 const statoStazioni = document.getElementById("stato-stazioni");
 
-//i nomi arrivano da internet: tolgo i simboli che potrebbero diventare codice HTML nel popup
 function escapi(testo) {
-    return testo.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(testo || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, '"');
 }
 
-//1) scarica le stazioni (o le prende dalla copia salvata nel browser)
 async function scaricaElementi() {
-    const salvato = JSON.parse(localStorage.getItem("cacheStazioni"));   //{ elementi, ora } oppure null
+    const salvato = JSON.parse(localStorage.getItem("cacheStazioni"));
 
     if (salvato !== null && Date.now() - salvato.ora < DURATA_CACHE) {
-        return { elementi: salvato.elementi, ora: salvato.ora, vecchi: false };   //copia recente: nessuna richiesta a internet
+        return { elementi: salvato.elementi, ora: salvato.ora, vecchi: false };
     }
 
     try {
@@ -315,13 +374,12 @@ async function scaricaElementi() {
         return { elementi: dati.elements, ora: Date.now(), vecchi: false };
     } catch (errore) {
         if (salvato !== null) {
-            return { elementi: salvato.elementi, ora: salvato.ora, vecchi: true };   //internet non va: uso la copia vecchia
+            return { elementi: salvato.elementi, ora: salvato.ora, vecchi: true };
         }
-        throw errore; //non c'è nemmeno quella da errore
+        throw errore;
     }
 }
 
-//2) legge il tag "wheelchair" di OpenStreetMap. Se manca o è troppo vecchio : "sconosciuta", mai "accessibile"
 function leggiAccessibilita(tag, timestamp) {
     const data = new Date(timestamp);
     let fonte = "Fonte: OpenStreetMap, data di aggiornamento non disponibile";
@@ -350,13 +408,12 @@ function leggiAccessibilita(tag, timestamp) {
     return { livello: "sconosciuta", stato: "Accessibilità sconosciuta (valore non riconosciuto)", fonte: fonte };
 }
 
-//3) trasforma un elemento di OpenStreetMap in una stazione, con gli stessi campi di prima
 function creaStazioneDaOsm(elemento) {
-    if (!elemento.tags || !elemento.tags.name) return null; //senza nome non si usa
+    if (!elemento.tags || !elemento.tags.name) return null;
 
-    let lat = elemento.lat; //i punti hanno lat e lon
+    let lat = elemento.lat;
     let lng = elemento.lon;
-    if (lat === undefined && elemento.center) { //le aree hanno il centro
+    if (lat === undefined && elemento.center) {
         lat = elemento.center.lat;
         lng = elemento.center.lon;
     }
@@ -364,6 +421,7 @@ function creaStazioneDaOsm(elemento) {
 
     const accessibilita = leggiAccessibilita(elemento.tags, elemento.timestamp);
     return {
+        id: String(elemento.id),
         nome: elemento.tags.name,
         lat: lat,
         lng: lng,
@@ -373,20 +431,19 @@ function creaStazioneDaOsm(elemento) {
     };
 }
 
-//4) riempie il menu a tendina del form "Segnala" con le stazioni caricate
 function riempiMenuStazioni() {
     const opzioneAltro = selectStazione.querySelector("option[value='altro']");
     stazioni.forEach(function (stazione) {
         const opzione = document.createElement("option");
         opzione.value = stazione.nome;
         opzione.textContent = stazione.nome;
-        selectStazione.insertBefore(opzione, opzioneAltro); // mette stazionu prima di "Altro"
+        selectStazione.insertBefore(opzione, opzioneAltro);
     });
 }
 
 function aggiornaListaStazioniUI() {
     if (!listaStazioniUI) return;
-    listaStazioniUI.innerHTML = ""; // svuota la lista prima di ridisegnarla
+    listaStazioniUI.innerHTML = "";
 
     stazioni.forEach(function (stazione) {
         const li = document.createElement("li");
@@ -403,7 +460,6 @@ function aggiornaListaStazioniUI() {
         btn.appendChild(nome);
         btn.appendChild(badge);
 
-        // Al click sull'elenco testuale, centra la mappa e apre il popup
         btn.addEventListener("click", function () {
             map.setView([stazione.lat, stazione.lng], 16);
             if (stazione.marker) {
@@ -416,10 +472,9 @@ function aggiornaListaStazioniUI() {
     });
 }
 
-//5) mostra le stazioni: suggerimenti della ricerca, menu del form e segnaposti
 function mostraStazioni() {
     stazioni.sort(function (a, b) {
-        return a.nome.localeCompare(b.nome, "it");//ordine alfabetico
+        return a.nome.localeCompare(b.nome, "it");
     });
 
     stazioni.forEach(function (stazione) {
@@ -429,12 +484,11 @@ function mostraStazioni() {
     });
 
     riempiMenuStazioni();
-    ultimoContenutoMarker = null; //forza aggiorna Marker a ridisegnare
+    ultimoContenutoMarker = null;
     aggiornaMarker();
     aggiornaListaStazioniUI();
 }
 
-//6) funzione che mette insieme tutto
 async function caricaStazioni() {
     statoStazioni.textContent = "Caricamento delle stazioni da OpenStreetMap, non riavviare la pagina...";
 
@@ -445,14 +499,14 @@ async function caricaStazioni() {
             const nuova = creaStazioneDaOsm(elemento);
             if (nuova === null) return;
 
-            const giaPresente = stazioni.find(function (stazione) {    //stessa stazione scritta due volte
+            const giaPresente = stazioni.find(function (stazione) {
                 return stazione.nome.toLowerCase() === nuova.nome.toLowerCase();
             });
 
             if (giaPresente === undefined) {
                 stazioni.push(nuova);
             } else if (giaPresente.accessibilita === "sconosciuta" && nuova.accessibilita !== "sconosciuta") {
-                Object.assign(giaPresente, nuova);// mantengo quella con più informazioni
+                Object.assign(giaPresente, nuova);
             }
         });
 
@@ -476,15 +530,27 @@ async function caricaStazioni() {
     }
 }
 
-caricaStazioni();//parte quando si apre la pagina
+async function avviaApp() {
+    await aggiornaStatoAccesso();
+    await aggiornaBacheca();
+    await caricaStazioni();
+    aggiornaMarker();
 
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', async () => {
+    setInterval(async function () {
+        await aggiornaBacheca();
+        aggiornaMarker();
+    }, 3000);
+}
+
+avviaApp();
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
         try {
-            await navigator.serviceWorker.register('/sw.js');
-            console.log('Service Worker registrato con successo');
+            await navigator.serviceWorker.register("/sw.js");
+            console.log("Service Worker registrato con successo");
         } catch (errore) {
-            console.error('Errore nella registrazione del Service Worker:', errore);
+            console.error("Errore nella registrazione del Service Worker:", errore);
         }
     });
 }

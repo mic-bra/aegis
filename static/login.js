@@ -1,38 +1,35 @@
-//cerca utente con la mail e password inseriti nel campo.
-//se non lo trova da messaggio di errore (non specifica cosa è sbagliato)
-//se l'operazione avviene con successo si va a conferma
+// Cerca utente con la mail e password inseriti nel campo.
+// Se non lo trova dà un messaggio di errore (non specifica cosa è sbagliato).
+// Se l'operazione avviene con successo si va a conferma.
 
 const formLogin = document.getElementById("form-login");
 const messaggioErrore = document.getElementById("messaggio-errore");
 
-formLogin.addEventListener("submit", function (event) {
+formLogin.addEventListener("submit", async function (event) {
     event.preventDefault();
+    messaggioErrore.hidden = true;
+    messaggioErrore.textContent = "";
 
     const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
 
-    const utenti = JSON.parse(localStorage.getItem("utenti")) || [];
+    try {
+        const risposta = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        const dati = await risposta.json();
 
-    let utenteTrovato = null;
-
-    for (let i = 0; i < utenti.length; i++) {
-        if (utenti[i].email === email && utenti[i].password === password) {
-            utenteTrovato = utenti[i];
-            break;
+        if (!risposta.ok) {
+            messaggioErrore.textContent = dati.errore || "Credenziali non valide.";
+            messaggioErrore.hidden = false;
+            return;
         }
-    }
 
-    if (utenteTrovato === null) {
-        messaggioErrore.textContent = "Email o password non corretti.";
+        window.location.href = "/conferma";
+    } catch (errore) {
+        messaggioErrore.textContent = "Errore di connessione";
         messaggioErrore.hidden = false;
-        return;
     }
-
-    localStorage.setItem("utenteLoggato", JSON.stringify({
-        nome: utenteTrovato.nome,
-        cognome: utenteTrovato.cognome,
-        email: utenteTrovato.email
-    }));
-
-    window.location.href = "/conferma";
 });
