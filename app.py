@@ -84,7 +84,7 @@ def register():
             if request.is_json:
                 return jsonify({'errore': 'Password deve contenere almeno 8 caratteri'}), 400
             else:
-                flash('Password incorreta')
+                flash({'errore': 'Password deve contenere almeno 8 caratteri'})
             return render_template('register.html')
 
         esistente = Utente.query.filter_by(email=email).first()
@@ -106,7 +106,7 @@ def register():
         session['user_id'] = nuovo.id
         session['username'] = nuovo.username
         if request.is_json:
-            return jsonify({'ok': True, 'username': nuovo.username}), 214
+            return jsonify({'ok': True, 'username': nuovo.username}), 201
         return redirect(url_for('index'))
 
     return render_template('register.html')
