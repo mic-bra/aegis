@@ -84,7 +84,7 @@ def register():
             if request.is_json:
                 return jsonify({'errore': 'Password deve contenere almeno 8 caratteri'}), 400
             else:
-                flash({'errore': 'Password deve contenere almeno 8 caratteri'})
+                flash('Password deve contenere almeno 8 caratteri')
             return render_template('register.html')
 
         esistente = Utente.query.filter_by(email=email).first()
@@ -158,7 +158,11 @@ def get_stazioni():
     except Exception as e:
         return jsonify({"errore": str(e)}), 502
 
-
+@app.route('/api/sessione', methods=['GET'])
+def get_sessione():
+    if session.get('user_id'):
+        return jsonify({'autenticato': True, 'username': session.get('username')}), 200
+    return jsonify({'autenticato': False}), 200
 @app.route('/api/segnalazioni', methods=['GET'])
 def get_segnalazioni():
     stazione_id = request.args.get('stazione_id')
