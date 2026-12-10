@@ -63,7 +63,7 @@ def login():
     return render_template('login.html')
 
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
     if request.is_json:
@@ -163,6 +163,7 @@ def get_sessione():
     if session.get('user_id'):
         return jsonify({'autenticato': True, 'username': session.get('username')}), 200
     return jsonify({'autenticato': False}), 200
+
 
 @app.route('/api/segnalazioni', methods=['GET'])
 def get_segnalazioni():
