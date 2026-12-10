@@ -180,6 +180,7 @@ def get_segnalazioni():
             'id': s.id,
             'stazione_id': s.stazione_id,
             'stazione_nome': s.stazione_nome,
+            'gravita':s.gravita,
             'gravita': s.gravita,
             'descrizione': s.descrizione,
             'utente_id': s.utente_id,
@@ -191,7 +192,7 @@ def get_segnalazioni():
 @app.route('/api/segnalazioni', methods=['POST'])
 def crea_segnalazione():
     if not session.get('user_id'):
-        return jsonify({'errore': 'Non autenticato'}),
+        return jsonify({'errore': 'Non autenticato'}), 401
 
     dati = request.get_json() or {}
     stazione_id = str(dati.get('stazione_id', '')).strip()  # strip per eliminare gli spazi superflui
@@ -200,7 +201,7 @@ def crea_segnalazione():
     gravita = str(dati.get('gravita', '')).strip()
     descrizione = str(dati.get('descrizione', '')).strip()
 
-    if not stazione_id or not stazione_nome or categoria or not gravita or not descrizione:
+    if not stazione_id or not stazione_nome or not categoria or not gravita or not descrizione:
         return jsonify({'errore': 'Campi obbligatori mancanti'}), 400
 
     nuova = Segnalazione(
