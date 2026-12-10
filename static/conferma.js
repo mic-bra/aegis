@@ -1,10 +1,15 @@
-const utente =
-    JSON.parse(localStorage.getItem("utenteLoggato"));
-//legge utente salvato
+async function mostraNomeUtente() {
+    try {
+        const risposta = await fetch("/api/sessione");
+        const dati = await risposta.json();
+        if (!dati.autenticato) {
+            window.location.href = "/"; //torna alla home se non ha fatto accesso
+        } else {
+            document.getElementById("nome-utente").textContent = dati.username;
+        }
+    } catch (errore) {
+        window.location.href = "/";
+    }
+}
 
-if (utente === null) {
-    window.location.href = "/"; //torna alla home se non ha fatto accesso
-}
-else {
-    document.getElementById("nome-utente").textContent = utente.nome;
-}
+mostraNomeUtente();
