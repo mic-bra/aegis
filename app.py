@@ -17,7 +17,7 @@ db = SQLAlchemy(app)
 
 class Utente(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
+    username = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(256), nullable=False)
 
@@ -54,20 +54,20 @@ def login():
             session['user_id'] = utente.id
             session['username'] = utente.username
             if request.is_json:
-                return jsonify({'ok': True, 'username': utente.username}),200
+                return jsonify({'ok': True, 'username': utente.username}), 200
             return redirect(url_for('conferma'))
 
         if request.is_json:
-            return jsonify({'errore': 'Email o password non corretti'}),401
+            return jsonify({'errore': 'Email o password non corretti'}), 401
         flash('Email o password non validi')
     return render_template('login.html')
 
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
     if request.is_json:
-        return jsonify({'ok': True}),200
+        return jsonify({'ok': True}), 200
     return redirect(url_for('index'))
 
 
@@ -77,19 +77,26 @@ def register():
         dati = request.get_json(silent=True) or request.form
         nome = str(dati.get('nome', '')).strip()
         cognome = str(dati.get('cognome', '')).strip()
-        email = str(dati.get('email', '')).strip()
+        email = str(dati.get('email', '')).strip().lower()
         password = str(dati.get('password', ''))
+
+        if len(password) < 8:
+            if request.is_json:
+                return jsonify({'errore': 'Password deve contenere almeno 8 caratteri'}), 400
+            else:
+                flash('Password deve contenere almeno 8 caratteri')
+            return render_template('register.html')
 
         esistente = Utente.query.filter_by(email=email).first()
         if esistente:
             if request.is_json:
-                return jsonify({'errore': 'Esiste già un eccount con questa email'}),409
+                return jsonify({'errore': 'Esiste già un account con questa email'}), 409
             flash('Email già registrata')
             return render_template('register.html')
 
         username = f"{nome} {cognome}".strip() or email
         nuovo = Utente(
-            username=f"{nome} {cognome}".strip(),
+            username=username,
             email=email,
             password=generate_password_hash(password)
         )
@@ -98,6 +105,8 @@ def register():
 
         session['user_id'] = nuovo.id
         session['username'] = nuovo.username
+        if request.is_json:
+            return jsonify({'ok': True, 'username': nuovo.username}), 201
         return redirect(url_for('index'))
 
     return render_template('register.html')
@@ -149,42 +158,51 @@ def get_stazioni():
     except Exception as e:
         return jsonify({"errore": str(e)}), 502
 
+@app.route('/api/sessione', methods=['GET'])
+def get_sessione():
+    if session.get('user_id'):
+        return jsonify({'autenticato': True, 'username': session.get('username')}), 200
+    return jsonify({'autenticato': False}), 200
+
+
 @app.route('/api/segnalazioni', methods=['GET'])
 def get_segnalazioni():
     stazione_id = request.args.get('stazione_id')
 
     if stazione_id:
-       elenco = (Segnalazione.query.filter_by(stazione_id=stazione_id).all())
+        elenco = (Segnalazione.query.filter_by(stazione_id=stazione_id).all())
     else:
-       elenco = Segnalazione.query.all()
+        elenco = Segnalazione.query.all()
 
     risultato = []
     for s in elenco:
-       risultato.append({
-       'id': s.id,
-       'stazione_id': s.stazione_id,
-       'stazione_nome': s.stazione_nome,
-       'gravita': s.gravita,
-       'descrizione': s.descrizione,
-       'utente_id': s.utente_id,
-       })
+        risultato.append({
+            'id': s.id,
+            'stazione_id': s.stazione_id,
+            'stazione_nome': s.stazione_nome,
+            'gravita':s.gravita,
+            'gravita': s.gravita,
+            'descrizione': s.descrizione,
+            'utente_id': s.utente_id,
+        })
 
-    return jsonify(risultato),200
+    return jsonify(risultato), 200
+
 
 @app.route('/api/segnalazioni', methods=['POST'])
 def crea_segnalazione():
     if not session.get('user_id'):
-        return jsonify({'errore': 'Non autenticato'}),
+        return jsonify({'errore': 'Non autenticato'}), 401
 
     dati = request.get_json() or {}
-    stazione_id = str(dati.get('stazione_id', '')).strip() #strip per eliminare gli spazi superflui
+    stazione_id = str(dati.get('stazione_id', '')).strip()  # strip per eliminare gli spazi superflui
     stazione_nome = str(dati.get('stazione_nome', '')).strip()
     categoria = str(dati.get('categoria', '')).strip()
     gravita = str(dati.get('gravita', '')).strip()
     descrizione = str(dati.get('descrizione', '')).strip()
 
-    if not stazione_id or not stazione_nome or categoria or not gravita or not descrizione:
-        return jsonify({'errore': 'Campi obbligatori mancanti'}),400
+    if not stazione_id or not stazione_nome or not categoria or not gravita or not descrizione:
+        return jsonify({'errore': 'Campi obbligatori mancanti'}), 400
 
     nuova = Segnalazione(
         stazione_id=stazione_id,
@@ -194,13 +212,14 @@ def crea_segnalazione():
         descrizione=descrizione,
         utente_id=session['user_id']
     )
-    db.session.add(nuova) #aggiunge l'oggetto nuova
-    db.session.commit() #conferma transazione
+    db.session.add(nuova)  # aggiunge l'oggetto nuova
+    db.session.commit()  # conferma transazione
 
     return jsonify({
-        'id': nuova.id,    #ritorna l'id della segnalazione
+        'id': nuova.id,  # ritorna l'id della segnalazione
         'messaggio': 'Segnalazione creata'
     }), 201
+
 
 if __name__ == '__main__':
     app.run(debug=True)
