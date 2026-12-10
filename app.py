@@ -163,6 +163,7 @@ def get_sessione():
     if session.get('user_id'):
         return jsonify({'autenticato': True, 'username': session.get('username')}), 200
     return jsonify({'autenticato': False}), 200
+
 @app.route('/api/segnalazioni', methods=['GET'])
 def get_segnalazioni():
     stazione_id = request.args.get('stazione_id')
