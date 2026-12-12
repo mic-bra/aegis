@@ -139,7 +139,8 @@ function mostraEsitoSegnalazione(testo, isErrore = false) {
     if (!esitoSegnalazione) return;
     esitoSegnalazione.textContent = testo;
     esitoSegnalazione.hidden = false;
-    esitoSegnalazione.dataset.stato = isErrore ? "errore" : "ok";
+    esitoSegnalazione.classList.remove("alert-success", "alert-danger");
+    esitoSegnalazione.classList.add(isErrore ? "alert-danger" : "alert-success");
 }
 
 formSegnala.addEventListener("submit", async function (event) {

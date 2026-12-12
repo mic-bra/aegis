@@ -41,12 +41,14 @@
         </nav>
     </header>
     <main class="container text-center">
-        <section id="box-accesso" class="card-accesso">
-            <h3>Inizia a usare Aegis</h3>
-            <p>Accedi o crea un account per inviare segnalazioni in tempo reale.</p>
-            <div class="pulsanti-accesso">
-                <a href="/login" class="btn-primario">Accedi</a>
-                <a href="/register" class="btn-secondario">Registrati</a>
+        <section id="box-accesso" class="card shadow-sm my-3">
+            <div class="card-body">
+                <h3>Inizia a usare Aegis</h3>
+                <p>Accedi o crea un account per inviare segnalazioni in tempo reale.</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <a href="/login" class="btn btn-primary">Accedi</a>
+                    <a href="/register" class="btn btn-outline-primary">Registrati</a>
+                </div>
             </div>
         </section>
 
@@ -94,7 +96,7 @@
                             </select>
                             <label for="descrizione">Descrizione del problema</label>
                             <textarea id="descrizione" name="descrizione" required></textarea>
-                            <p id="esito-segnalazione" role="status" aria-live="polite" hidden></p>
+                            <p id="esito-segnalazione" class="alert w-100" role="status" aria-live="polite" hidden></p>
                             <button type="submit" id="btn-invia">Invia segnalazione</button>
                         </form>
                     </section>
@@ -118,7 +120,7 @@
         </div>
     </main>
 
-    <footer>
+    <footer class="text-center">
         <p>© 2026 Aegis - Progetto di Tecnologie Web</p>
     </footer>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>   <!-- legge prima tutto l'HTML e poi avvia lo script -->
