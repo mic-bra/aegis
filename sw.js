@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-cache-v8';
+const CACHE_NAME = 'app-cache-v9';
 const ASSETS = [
   '/',
   '/login',

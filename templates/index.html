@@ -19,14 +19,26 @@
         <p>Segnalazione e monitoraggio
            dell'accessibilità nelle stazioni e nei trasporti
            pubblici.</p>
-        <nav>
-            <ul>
-                <li><a href="#" id="link-mappa">Mappa</a></li>
-                <li><a href="#" id="link-segnala">Segnala</a></li>
-                <li><a href="#" id="link-notizie">Notizie</a></li>
-                <li id="voce-esci" hidden><a href="#" id="btn-esci">Logout</a></li>   <!-- visibile solo se loggato -->
-            </ul>
-        </nav>
+           <nav class="navbar navbar-expand navbar-dark" style="background:#0b2e59">
+           <div class="container-fluid justify-content-center">
+               <ul class="navbar-nav flex-wrap">
+
+                   <li class="nav-item"><a class="nav-link" href="#" id="link-mappa">Mappa</a></li>
+                   <li class="nav-item"><a class="nav-link" href="#" id="link-segnala">Segnala</a></li>
+                   <li class="nav-item"><a class="nav-link" href="#" id="link-notizie">Notizie</a></li>
+
+                   <li class="nav-item dropdown" id="voce-esci" hidden>   <!-- visibile solo se loggato -->
+                       <a class="nav-link dropdown-toggle" href="#" role="button"
+                          data-bs-toggle="dropdown" aria-expanded="false">Account</a>
+                       <ul class="dropdown-menu dropdown-menu-end">
+                           <li><a class="dropdown-item disabled" href="#" aria-disabled="true">Area personale</a></li>
+                           <li><a class="dropdown-item" href="#" id="btn-esci">Logout</a></li>
+                       </ul>
+                   </li>
+
+               </ul>
+           </div>
+       </nav>
     </header>
     <main>
         <section id="box-accesso" class="card-accesso">
