@@ -48,15 +48,17 @@
   font-weight: bold;
 }
 
-header { /*A*/
+header {
   text-align: center;
 }
 
-main {    /*A*/
+
+main {
   max-width: 1000px;
   margin: 0 auto;
   text-align: center;
 }
+
 
 form {
   display: flex;
@@ -134,24 +136,27 @@ form {
 *, *::before, *::after { /*applica border-box ad ogni elemento*/
   box-sizing: border-box;
 }
-
-.dashboard-layout {     /*A*/
-  display: grid; /*griglia bidimensionale*/
+/*
+.dashboard-layout {
+  display: grid;    griglia bidimensionale
   grid-template-columns: 380px 1fr;
   gap: 24px;
   align-items: start;
   margin: 24px 0;
   text-align: left;
 }
+*/
 
+/*
 .sidebar-pannello,
-.area-mappa {       /*A*/
+.area-mappa {
   background-color: #ffffff;
   border: 1px solid #d0d7de;
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
+*/
 
 #lista-stazioni-ui {
   list-style: none;
@@ -184,9 +189,9 @@ form {
 }
 
 @media (max-width: 768px) {
-  .dashboard-layout {
+  /*.dashboard-layout {
       grid-template-columns: 1fr;
-  }
+  }  */
 
   #map {
       height: 350px;
