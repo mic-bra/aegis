@@ -139,7 +139,8 @@ function mostraEsitoSegnalazione(testo, isErrore = false) {
     if (!esitoSegnalazione) return;
     esitoSegnalazione.textContent = testo;
     esitoSegnalazione.hidden = false;
-    esitoSegnalazione.dataset.stato = isErrore ? "errore" : "ok";
+    esitoSegnalazione.classList.remove("alert-success", "alert-danger");
+    esitoSegnalazione.classList.add(isErrore ? "alert-danger" : "alert-success");
 }
 
 formSegnala.addEventListener("submit", async function (event) {
@@ -349,6 +350,7 @@ function aggiornaMarker() {
 const DURATA_CACHE = 24 * 60 * 60 * 1000;
 const ANNI_VALIDITA = 3;
 const statoStazioni = document.getElementById("stato-stazioni");
+const spinnerStazioni = document.getElementById("spinner-stazioni");
 
 function escapi(testo) {
     return String(testo || "")
@@ -490,6 +492,7 @@ function mostraStazioni() {
 }
 
 async function caricaStazioni() {
+    spinnerStazioni.hidden = false;
     statoStazioni.textContent = "Caricamento delle stazioni da OpenStreetMap, non riavviare la pagina...";
 
     try {
@@ -527,6 +530,9 @@ async function caricaStazioni() {
         statoStazioni.textContent = messaggio;
     } catch (errore) {
         statoStazioni.textContent = "Impossibile caricare le stazioni. Riprova più tardi.";
+    }
+    finally {
+        spinnerStazioni.hidden = true;
     }
 }
 
