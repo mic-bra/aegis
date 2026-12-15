@@ -41,6 +41,13 @@ def index():
     return render_template('index.html')
 
 
+@app.route('/area-personale')
+def area_personale():
+    if not session.get('user_id'):
+        return redirect(url_for('login'))
+    return render_template('area_personale.html', username=session.get('username'))
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
