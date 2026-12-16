@@ -45,7 +45,11 @@ def index():
 def area_personale():
     if not session.get('user_id'):
         return redirect(url_for('login'))
-    return render_template('area_personale.html', username=session.get('username'))
+    mie = (Segnalazione.query
+           .filter_by(utente_id=session['user_id'])
+            .order_by(Segnalazione.id.desc())
+            .all())
+    return render_template('area_personale.html', username=session.get('username'), segnalazioni=mie)
 
 
 @app.route('/login', methods=['GET', 'POST'])
