@@ -191,7 +191,7 @@ def get_segnalazioni():
             'id': s.id,
             'stazione_id': s.stazione_id,
             'stazione_nome': s.stazione_nome,
-            'gravita':s.gravita,
+            'categoria': s.categoria,
             'gravita': s.gravita,
             'descrizione': s.descrizione,
             'utente_id': s.utente_id,
