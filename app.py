@@ -2,7 +2,10 @@ import json
 import os
 import urllib.request
 import urllib.parse
-from flask import Flask, render_template, send_from_directory, jsonify, request, redirect, url_for, session, flash
+from flask import (
+    Flask, render_template, send_from_directory, jsonify, request,
+    redirect, url_for, session, flash)
+
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -47,9 +50,11 @@ def area_personale():
         return redirect(url_for('login'))
     mie = (Segnalazione.query
            .filter_by(utente_id=session['user_id'])
-            .order_by(Segnalazione.id.desc())
-            .all())
-    return render_template('area_personale.html', username=session.get('username'), segnalazioni=mie)
+           .order_by(Segnalazione.id.desc())
+           .all())
+    return render_template('area_personale.html',
+                           username=session.get('username'),
+                           segnalazioni=mie)
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -169,6 +174,7 @@ def get_stazioni():
     except Exception as e:
         return jsonify({"errore": str(e)}), 502
 
+
 @app.route('/api/sessione', methods=['GET'])
 def get_sessione():
     if session.get('user_id'):
@@ -191,7 +197,7 @@ def get_segnalazioni():
             'id': s.id,
             'stazione_id': s.stazione_id,
             'stazione_nome': s.stazione_nome,
-            'gravita':s.gravita,
+            'categoria': s.categoria,
             'gravita': s.gravita,
             'descrizione': s.descrizione,
             'utente_id': s.utente_id,
@@ -206,7 +212,8 @@ def crea_segnalazione():
         return jsonify({'errore': 'Non autenticato'}), 401
 
     dati = request.get_json() or {}
-    stazione_id = str(dati.get('stazione_id', '')).strip()  # strip per eliminare gli spazi superflui
+    # strip per eliminare gli spazi superflui
+    stazione_id = str(dati.get('stazione_id', '')).strip()
     stazione_nome = str(dati.get('stazione_nome', '')).strip()
     categoria = str(dati.get('categoria', '')).strip()
     gravita = str(dati.get('gravita', '')).strip()
