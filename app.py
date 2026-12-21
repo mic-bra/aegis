@@ -5,16 +5,16 @@ import urllib.parse
 from flask import (
     Flask, render_template, send_from_directory, jsonify, request,
     redirect, url_for, session, flash)
-
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
 
 CACHE_STAZIONI = 'cache_stazioni.json'
-
+load_dotenv()
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///aegis.db'
-app.secret_key = 'aeioUuoieA'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-default')
 db = SQLAlchemy(app)
 
 
