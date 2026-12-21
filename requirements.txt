@@ -10,3 +10,4 @@ SQLAlchemy==2.0.58
 typing_extensions==4.16.0
 Werkzeug==3.1.9
 python-dotenv==1.2.4
+flake8== 7.4.1
