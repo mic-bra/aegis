@@ -2,7 +2,7 @@
   width: 180px;
   height: auto;
   display: block;
-  margin: 35px auto 0;
+  margin: 0 auto;
 }
 
 .card-accesso {    /*A*/
@@ -200,4 +200,63 @@ form {
 
 textarea {      /*B*/
   resize: none;
+}
+/*un solo blu in tutto il sito*/
+:root {
+  --bs-primary: #0b2e59;
+  --bs-primary-rgb: 11, 46, 89;
+  --bs-link-color: #0b2e59;
+  --bs-link-color-rgb: 11, 46, 89;
+  --bs-link-hover-color: #08203f;
+  --bs-link-hover-color-rgb: 8, 32, 63;
+}
+
+.btn-primary {
+  --bs-btn-bg: #0b2e59;
+  --bs-btn-border-color: #0b2e59;
+  --bs-btn-hover-bg: #08203f;
+  --bs-btn-hover-border-color: #08203f;
+  --bs-btn-active-bg: #08203f;
+  --bs-btn-active-border-color: #08203f;
+  --bs-btn-disabled-bg: #0b2e59;
+  --bs-btn-disabled-border-color: #0b2e59;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #0b2e59;
+  --bs-btn-border-color: #0b2e59;
+  --bs-btn-hover-bg: #0b2e59;
+  --bs-btn-hover-border-color: #0b2e59;
+  --bs-btn-active-bg: #0b2e59;
+  --bs-btn-active-border-color: #0b2e59;
+  --bs-btn-disabled-color: #0b2e59;
+  --bs-btn-disabled-border-color: #0b2e59;
+}
+/*link bianchi */
+.navbar-dark {
+  --bs-navbar-color: #ffffff;
+  --bs-navbar-hover-color: #cfe0f5;
+  --bs-navbar-active-color: #ffffff;
+}
+
+/*legenda della mappa: pallini colorati*/
+.pallino {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  vertical-align: middle;
+}
+
+.pallino-giallo {
+  background-color: #ffd400;
+}
+
+.pallino-arancione {
+  background-color: #ff8c00;
+}
+
+.pallino-rosso {
+  background-color: #ff0000;
 }
