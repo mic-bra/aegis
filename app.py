@@ -2,16 +2,19 @@ import json
 import os
 import urllib.request
 import urllib.parse
-from flask import Flask, render_template, send_from_directory, jsonify, request, redirect, url_for, session, flash
+from flask import (
+    Flask, render_template, send_from_directory, jsonify, request,
+    redirect, url_for, session, flash)
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
 
 CACHE_STAZIONI = 'cache_stazioni.json'
-
+load_dotenv()
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///aegis.db'
-app.secret_key = 'aeioUuoieA'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-default')
 db = SQLAlchemy(app)
 
 
@@ -56,7 +59,9 @@ def area_personale():
            .filter_by(utente_id=session['user_id'])
            .order_by(Segnalazione.id.desc())
            .all())
-    return render_template('area_personale.html', username=session.get('username'), segnalazioni=mie)
+    return render_template('area_personale.html',
+                           username=session.get('username'),
+                           segnalazioni=mie)
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -199,7 +204,7 @@ def get_segnalazioni():
             'id': s.id,
             'stazione_id': s.stazione_id,
             'stazione_nome': s.stazione_nome,
-            'gravita': s.gravita,
+            'categoria': s.categoria,
             'gravita': s.gravita,
             'descrizione': s.descrizione,
             'utente_id': s.utente_id,
@@ -214,7 +219,8 @@ def crea_segnalazione():
         return jsonify({'errore': 'Non autenticato'}), 401
 
     dati = request.get_json() or {}
-    stazione_id = str(dati.get('stazione_id', '')).strip()  # strip per eliminare gli spazi superflui
+    # strip per eliminare gli spazi superflui
+    stazione_id = str(dati.get('stazione_id', '')).strip()
     stazione_nome = str(dati.get('stazione_nome', '')).strip()
     categoria = str(dati.get('categoria', '')).strip()
     gravita = str(dati.get('gravita', '')).strip()

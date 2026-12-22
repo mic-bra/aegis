@@ -354,10 +354,10 @@ const spinnerStazioni = document.getElementById("spinner-stazioni");
 
 function escapi(testo) {
     return String(testo || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, '"');
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, '&quot;');
 }
 
 async function scaricaElementi() {
