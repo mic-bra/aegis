@@ -35,6 +35,13 @@ class Segnalazione(db.Model):
     utente_id = db.Column(db.Integer, db.ForeignKey('utente.id'), nullable=False)
 
 
+class Preferito(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    utente_id = db.Column(db.Integer, db.ForeignKey('utente.id'), nullable=False)
+    stazione_id = db.Column(db.String(80), nullable=False)
+    stazione_nome = db.Column(db.String(150), nullable=False)
+
+
 with app.app_context():
     db.create_all()
 
@@ -237,6 +244,66 @@ def crea_segnalazione():
         'id': nuova.id,  # ritorna l'id della segnalazione
         'messaggio': 'Segnalazione creata'
     }), 201
+
+
+@app.route('/api/preferiti', methods=['GET'])
+def get_preferiti():
+    if not session.get('user_id'):
+        return jsonify({'errore': 'Non autenticato'}), 401
+
+    elenco = (Preferito.query
+              .filter_by(utente_id=session['user_id'])
+              .order_by(Preferito.stazione_nome)
+              .all())
+
+    risultato = []
+    for p in elenco:
+        risultato.append({
+            'id': p.id,
+            'stazione_id': p.stazione_id,
+            'stazione_nome': p.stazione_nome,
+        })
+    return jsonify(risultato), 200
+
+
+@app.route('/api/preferiti', methods=['POST'])
+def aggiungi_preferito():
+    if not session.get('user_id'):
+        return jsonify({'errore': 'Non autenticato'}), 401
+
+    dati = request.get_json() or {}
+    stazione_id = str(dati.get('stazione_id', '')).strip()
+    stazione_nome = str(dati.get('stazione_nome', '')).strip()
+
+    if not stazione_id or not stazione_nome:
+        return jsonify({'errore': 'Campi obbligatori mancanti'}), 400
+
+    esistente = Preferito.query.filter_by(
+        utente_id=session['user_id'], stazione_id=stazione_id).first()
+    if esistente:
+        return jsonify({'errore': 'Stazione già seguita'}), 409
+
+    nuovo = Preferito(
+        utente_id=session['user_id'],
+        stazione_id=stazione_id,
+        stazione_nome=stazione_nome
+    )
+    db.session.add(nuovo)
+    db.session.commit()
+
+    return jsonify({'id': nuovo.id, 'messaggio': 'Stazione seguita'}), 201
+
+
+@app.route('/preferiti/<int:id>/rimuovi', methods=['POST'])
+def rimuovi_preferito(id):
+    if not session.get('user_id'):
+        return redirect(url_for('login'))
+
+    p = Preferito.query.filter_by(id=id, utente_id=session['user_id']).first()
+    if p:
+        db.session.delete(p)
+        db.session.commit()
+    return redirect(url_for('area_personale'))
 
 
 if __name__ == '__main__':
