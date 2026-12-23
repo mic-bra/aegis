@@ -303,6 +303,53 @@ function creaIcona(numero) {
     });
 }
 
+function creaPopup(stazione, testoHtml) {
+    const contenitore = document.createElement("div");
+    contenitore.innerHTML = testoHtml;
+
+    // il bottone compare solo se l'utente ha fatto login
+    if (utenteAutenticato) {
+        const bottone = document.createElement("button");
+        bottone.type = "button";
+        bottone.className = "btn btn-outline-primary btn-sm mt-2";
+        bottone.textContent = "⭐ Segui";
+
+        const esito = document.createElement("p");
+        esito.className = "small mb-0 mt-1";
+
+        bottone.addEventListener("click", async function () {
+            bottone.disabled = true;
+            try {
+                const risposta = await fetch("/api/preferiti", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        stazione_id: stazione.id,
+                        stazione_nome: stazione.nome
+                    })
+                });
+                if (risposta.status === 201) {
+                    esito.textContent = "Stazione seguita";
+                } else if (risposta.status === 409) {
+                    esito.textContent = "Segui già questa stazione";
+                } else if (risposta.status === 401) {
+                    esito.textContent = "Accedi per seguire una stazione";
+                } else {
+                    esito.textContent = "Errore, riprova";
+                    bottone.disabled = false;
+                }
+            } catch (errore) {
+                esito.textContent = "Errore di rete";
+                bottone.disabled = false;
+            }
+        });
+
+        contenitore.appendChild(bottone);
+        contenitore.appendChild(esito);
+    }
+    return contenitore;
+}
+
 function aggiornaMarker() {
     const firma = JSON.stringify(segnalazioniCache);
     if (firma === ultimoContenutoMarker) return;
@@ -329,7 +376,7 @@ function aggiornaMarker() {
         if (numero === 0) {
             stazione.marker = L.marker([stazione.lat, stazione.lng])
                 .addTo(map)
-                .bindPopup(testoPopup);
+                .bindPopup(function () { return creaPopup(stazione, testoPopup); });
         } else {
             let scritta = numero + " segnalazioni";
             if (numero === 1) scritta = "1 segnalazione";
@@ -341,7 +388,7 @@ function aggiornaMarker() {
                 alt: stazione.nome + ": " + scritta
             })
                 .addTo(map)
-                .bindPopup(testoPopup);
+                .bindPopup(function () { return creaPopup(stazione, testoPopup); });
         }
     });
     aggiornaListaStazioniUI();
