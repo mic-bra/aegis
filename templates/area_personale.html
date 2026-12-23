@@ -39,7 +39,20 @@
         <h2 class="h5 mb-0">Stazioni seguite</h2>
       </div>
       <div class="card-body">
-        <p class="text-secondary">Qui vedrai le stazioni che segui.</p>
+                {% if preferiti %}
+        <ul class="list-group list-group-flush">
+          {% for p in preferiti %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ p.stazione_nome }}</span>
+            <form method="POST" action="{{ url_for('rimuovi_preferito', id=p.id) }}" class="m-0">
+              <button type="submit" class="btn btn-outline-danger btn-sm">Smetti di seguire</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-secondary">Non segui ancora nessuna stazione.</p>
+        {% endif %}
       </div>
     </div>
   </div>

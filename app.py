@@ -59,9 +59,14 @@ def area_personale():
            .filter_by(utente_id=session['user_id'])
            .order_by(Segnalazione.id.desc())
            .all())
+    preferiti = (Preferito.query
+                 .filter_by(utente_id=session['user_id'])
+                 .order_by(Preferito.stazione_nome)
+                 .all())
     return render_template('area_personale.html',
                            username=session.get('username'),
-                           segnalazioni=mie)
+                           segnalazioni=mie,
+                           preferiti=preferiti)
 
 
 @app.route('/login', methods=['GET', 'POST'])
