@@ -2,136 +2,136 @@
 {% block title %}Aegis - Accessibilità nei trasporti{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
 
 {% block header %}
-<h1 class="visually-hidden">Aegis</h1>
-<p>Segnalazione e monitoraggio dell'accessibilità nelle stazioni e nei trasporti pubblici.</p>
+    <h1 class="visually-hidden">Aegis</h1>
+    <p>Segnalazione e monitoraggio dell'accessibilità nelle stazioni e nei trasporti pubblici.</p>
 {% endblock %}
 
 {% block nav %}
-<nav class="navbar navbar-expand navbar-dark" style="background:#0b2e59">
-    <div class="container-fluid justify-content-center">
-        <ul class="navbar-nav flex-wrap">
+    <nav class="navbar navbar-expand navbar-dark" style="background:#0b2e59">
+        <div class="container-fluid justify-content-center">
+            <ul class="navbar-nav flex-wrap">
 
-            <li class="nav-item"><a class="nav-link" href="#" id="link-mappa">Mappa</a></li>
-            <li class="nav-item"><a class="nav-link" href="#" id="link-segnala">Segnala</a></li>
-            <li class="nav-item"><a class="nav-link" href="#" id="link-notizie">Notizie</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" id="link-mappa">Mappa</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" id="link-segnala">Segnala</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" id="link-notizie">Notizie</a></li>
 
-            <li class="nav-item dropdown" id="voce-esci" hidden>   <!-- visibile solo se loggato -->
-                <a class="nav-link dropdown-toggle" href="#" role="button"
-                   data-bs-toggle="dropdown" aria-expanded="false">Account</a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="/area-personale">Area personale</a></li>
-                    <li><a class="dropdown-item" href="#" id="btn-esci">Logout</a></li>
-                </ul>
-            </li>
+                <li class="nav-item dropdown" id="voce-esci" hidden>   <!-- visibile solo se loggato -->
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false">Account</a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/area-personale">Area personale</a></li>
+                        <li><a class="dropdown-item" href="#" id="btn-esci">Logout</a></li>
+                    </ul>
+                </li>
 
-        </ul>
-    </div>
-</nav>
+            </ul>
+        </div>
+    </nav>
 {% endblock %}
 
 {% block content %}
-<section id="box-accesso" class="card shadow-sm my-3">
-    <div class="card-body">
-        <h3>Inizia a usare Aegis</h3>
-        <p>Accedi o crea un account per inviare segnalazioni in tempo reale.</p>
-        <div class="d-flex justify-content-center gap-3 mt-3">
-            <a href="/login" class="btn btn-primary">Accedi</a>
-            <a href="/register" class="btn btn-outline-primary">Registrati</a>
-        </div>
-    </div>
-</section>
-
-<div class="row g-3 text-start">
-    <aside class="col-12 col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <section id="sezione-mappa">
-                    <h2>Mappa e stato dell'accessibilità</h2>
-                    <form method="GET" class="align-items-stretch">
-                        <label for="cerca-stazione" class="form-label">Cerca stazione o fermata</label>
-                        <input type="search" id="cerca-stazione" name="q" list="lista-stazioni"
-                               placeholder="Es. Napoli Garibaldi" autocomplete="off" class="form-control">
-                        <datalist id="lista-stazioni"></datalist>
-                        <button type="submit" class="btn btn-primary">Cerca</button>
-                    </form>
-                    <div id="spinner-stazioni" class="spinner-border text-primary" role="status" hidden>
-                        <span class="visually-hidden">Caricamento delle stazioni...</span>
-                    </div>
-                    <p id="stato-stazioni" aria-live="polite"></p>   <!--dice quante stazioni sono state caricate-->
-                    <ul id="lista-stazioni-ui" aria-label="Elenco testuale delle stazioni"></ul>
-                </section>
-
-                <section id="sezione-segnala" hidden>
-                    <h2>Segnala un guasto o una barriera</h2>
-                    <p id="avviso-accesso" hidden>Per inviare una segnalazione devi <a href="/login">accedere</a> o
-                        <a href="/register">registrarti</a>.</p>
-                    <form id="form-segnala" method="POST" class="align-items-stretch">
-                        <label for="stazione" class="form-label">Seleziona la stazione</label>
-                        <select id="stazione" name="stazione" class="form-select" required>
-                            <option value="">-- Scegli una stazione --</option>
-                            <option value="altro">Altro (specifica)</option>
-                        </select>
-                        <label for="stazione-altro" id="label-stazione-altro" class="form-label" hidden>Nome della
-                            stazione</label>
-                        <input type="text" id="stazione-altro" name="stazione_altro" class="form-control"
-                               placeholder="Scrivi il nome della stazione" hidden>
-                        <label for="categoria" class="form-label">Categoria del problema</label>
-                        <select id="categoria" name="categoria" class="form-select" required>
-                            <option value="">-- Scegli una categoria --</option>
-                            <option value="ascensore_scale">Ascensore o scale mobili</option>
-                            <option value="rampe_percorsi">Rampe, marciapiedi o percorsi tattili</option>
-                            <option value="banchine_treni">Accessibilità banchine o mezzi</option>
-                            <option value="altro">Altro</option>
-                        </select>
-
-                        <label for="gravita" class="form-label">Gravità</label>
-                        <select id="gravita" name="gravita" class="form-select" required>
-                            <option value="">-- Scegli la gravità --</option>
-                            <option value="lieve">Lieve</option>
-                            <option value="moderata">Moderata</option>
-                            <option value="critica">Critica</option>
-                        </select>
-                        <label for="descrizione" class="form-label">Descrizione del problema</label>
-                        <textarea id="descrizione" name="descrizione" class="form-control" required></textarea>
-                        <p id="esito-segnalazione" class="alert w-100" role="status" aria-live="polite" hidden></p>
-                        <button type="submit" id="btn-invia" class="btn btn-primary">Invia segnalazione</button>
-                    </form>
-                </section>
-
-                <section id="sezione-notizie" hidden>
-                    <h2>Notizie dalla community</h2>
-                    <p id="stato-bacheca" aria-live="polite"></p>   <!--quante segnalazioni ci sono-->
-                    <div id="bacheca" class="bacheca" tabindex="0" aria-label="Bacheca delle segnalazioni"></div>
-                </section>
-            </div>
-        </div>
-    </aside>
-
-    <section class="col-12 col-md-8" aria-label="Mappa interattiva">
-        <div class="card">
-            <div class="card-body">
-                <div id="map" role="application"
-                     aria-label="Mappa interattiva dell'accessibilità delle stazioni">
-                </div>
-                                <p><strong>Legenda delle segnalazioni:</strong>
-                    <span class="pallino pallino-giallo ms-2" aria-hidden="true"></span>
-                    <span class="visually-hidden">giallo:</span> 1-2
-                    <span class="pallino pallino-arancione ms-3" aria-hidden="true"></span>
-                    <span class="visually-hidden">arancione:</span> 3-5
-                    <span class="pallino pallino-rosso ms-3" aria-hidden="true"></span>
-                    <span class="visually-hidden">rosso:</span> 6 o più
-                </p>
+    <section id="box-accesso" class="card card-hover my-3">
+        <div class="card-body">
+        <h3>Viaggia senza sorprese <span aria-hidden="true"> </span></h3>
+        <p>Controlla l'accessibilità di stazioni e fermate prima di partire e aiuta gli altri segnalando ciò che non funziona.</p>
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <a href="/login" class="btn btn-primary">Accedi</a>
+                <a href="/register" class="btn btn-outline-primary">Registrati</a>
             </div>
         </div>
     </section>
-</div>
+
+    <div class="row g-3 text-start">
+        <aside class="col-12 col-md-4">
+            <div class="card card-hover-soft">
+                <div class="card-body">
+                    <section id="sezione-mappa">
+                        <h2>Mappa e stato dell'accessibilità</h2>
+                        <form method="GET" class="align-items-stretch">
+                            <label for="cerca-stazione" class="form-label">Cerca stazione o fermata</label>
+                            <input type="search" id="cerca-stazione" name="q" list="lista-stazioni"
+                                   placeholder="Es. Napoli Garibaldi" autocomplete="off" class="form-control">
+                            <datalist id="lista-stazioni"></datalist>
+                            <button type="submit" class="btn btn-primary">Cerca</button>
+                        </form>
+                        <div id="spinner-stazioni" class="spinner-border text-primary" role="status" hidden>
+                            <span class="visually-hidden">Caricamento delle stazioni...</span>
+                        </div>
+                        <p id="stato-stazioni" aria-live="polite"></p>   <!--dice quante stazioni sono state caricate-->
+                        <ul id="lista-stazioni-ui" aria-label="Elenco testuale delle stazioni"></ul>
+                    </section>
+
+                    <section id="sezione-segnala" hidden>
+                        <h2>Segnala un guasto o una barriera</h2>
+                        <p id="avviso-accesso" hidden>Per inviare una segnalazione devi <a href="/login">accedere</a> o
+                            <a href="/register">registrarti</a>.</p>
+                        <form id="form-segnala" method="POST" class="align-items-stretch">
+                            <label for="stazione" class="form-label">Seleziona la stazione</label>
+                            <select id="stazione" name="stazione" class="form-select" required>
+                                <option value="">-- Scegli una stazione --</option>
+                                <option value="altro">Altro (specifica)</option>
+                            </select>
+                            <label for="stazione-altro" id="label-stazione-altro" class="form-label" hidden>Nome della
+                                stazione</label>
+                            <input type="text" id="stazione-altro" name="stazione_altro" class="form-control"
+                                   placeholder="Scrivi il nome della stazione" hidden>
+                            <label for="categoria" class="form-label">Categoria del problema</label>
+                            <select id="categoria" name="categoria" class="form-select" required>
+                                <option value="">-- Scegli una categoria --</option>
+                                <option value="ascensore_scale">Ascensore o scale mobili</option>
+                                <option value="rampe_percorsi">Rampe, marciapiedi o percorsi tattili</option>
+                                <option value="banchine_treni">Accessibilità banchine o mezzi</option>
+                                <option value="altro">Altro</option>
+                            </select>
+
+                            <label for="gravita" class="form-label">Gravità</label>
+                            <select id="gravita" name="gravita" class="form-select" required>
+                                <option value="">-- Scegli la gravità --</option>
+                                <option value="lieve">Lieve</option>
+                                <option value="moderata">Moderata</option>
+                                <option value="critica">Critica</option>
+                            </select>
+                            <label for="descrizione" class="form-label">Descrizione del problema</label>
+                            <textarea id="descrizione" name="descrizione" class="form-control" required></textarea>
+                            <p id="esito-segnalazione" class="alert w-100" role="status" aria-live="polite" hidden></p>
+                            <button type="submit" id="btn-invia" class="btn btn-primary">Invia segnalazione</button>
+                        </form>
+                    </section>
+
+                    <section id="sezione-notizie" hidden>
+                        <h2>Notizie dalla community</h2>
+                        <p id="stato-bacheca" aria-live="polite"></p>   <!--quante segnalazioni ci sono-->
+                        <div id="bacheca" class="bacheca" tabindex="0" aria-label="Bacheca delle segnalazioni"></div>
+                    </section>
+                </div>
+            </div>
+        </aside>
+
+        <section class="col-12 col-md-8" aria-label="Mappa interattiva">
+            <div class="card card-hover-soft">
+                <div class="card-body">
+                    <div id="map" role="application"
+                         aria-label="Mappa interattiva dell'accessibilità delle stazioni">
+                    </div>
+                    <p><strong>Legenda delle segnalazioni:</strong>
+                        <span class="pallino pallino-giallo ms-2" aria-hidden="true"></span>
+                        <span class="visually-hidden">giallo:</span> 1-2
+                        <span class="pallino pallino-arancione ms-3" aria-hidden="true"></span>
+                        <span class="visually-hidden">arancione:</span> 3-5
+                        <span class="pallino pallino-rosso ms-3" aria-hidden="true"></span>
+                        <span class="visually-hidden">rosso:</span> 6 o più
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 {% endblock %}

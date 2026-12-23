@@ -260,3 +260,103 @@ textarea {      /*B*/
 .pallino-rosso {
   background-color: #ff0000;
 }
+
+/*colori, raggi e ombre*/
+:root {
+  --bg: #e2eaf4;
+  --card-bg: #ffffff;
+  --brand: #0b2e59;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(11, 46, 89, 0.08);
+  --shadow-hover: 0 14px 32px rgba(11, 46, 89, 0.28);
+  --bs-body-bg: var(--bg);
+}
+
+/*card morbide, senza bordo*/
+.card {
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: var(--radius);
+  --bs-card-bg: var(--card-bg);
+  box-shadow: var(--shadow);
+}
+
+/*header: fascia sfumata con logo e frase*/
+header {
+  background: radial-gradient(ellipse at center, #f8fbff 0%, var(--bg) 75%);
+}
+
+header p {
+  color: #5a6b80;
+  font-size: 0.95rem;
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+}
+
+/*card che si sollevano al passaggio del mouse*/
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: var(--shadow-hover);
+}
+
+/*mappa e ricerca*/
+.card-hover-soft {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-hover-soft:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/*comparsa graduale al caricamento*/
+@keyframes appare {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.appare {
+  animation: appare 0.5s ease backwards;
+}
+
+.appare-2 {
+  animation-delay: 0.1s;
+}
+
+.appare-3 {
+  animation-delay: 0.2s;
+}
+
+/*chi ha disattivato le animazioni nel sistema non le vede*/
+@media (prefers-reduced-motion: reduce) {
+  .appare {
+    animation: none;
+  }
+
+  .card-hover,
+  .card-hover-soft,
+  .btn {
+    transition: none;
+  }
+
+  .card-hover:hover,
+  .card-hover-soft:hover,
+  .btn:hover:not(:focus-visible) {
+    transform: none;
+  }
+}
+
+/*intestazione delle card: sfumatura del blu del brand*/
+.card-header-brand {
+  background: linear-gradient(135deg, var(--brand), #1f5fa8);
+  color: #ffffff;
+}
