@@ -2,7 +2,7 @@
   width: 180px;
   height: auto;
   display: block;
-  margin: 35px auto 0;
+  margin: 0 auto;
 }
 
 .card-accesso {    /*A*/
@@ -200,4 +200,163 @@ form {
 
 textarea {      /*B*/
   resize: none;
+}
+/*un solo blu in tutto il sito*/
+:root {
+  --bs-primary: #0b2e59;
+  --bs-primary-rgb: 11, 46, 89;
+  --bs-link-color: #0b2e59;
+  --bs-link-color-rgb: 11, 46, 89;
+  --bs-link-hover-color: #08203f;
+  --bs-link-hover-color-rgb: 8, 32, 63;
+}
+
+.btn-primary {
+  --bs-btn-bg: #0b2e59;
+  --bs-btn-border-color: #0b2e59;
+  --bs-btn-hover-bg: #08203f;
+  --bs-btn-hover-border-color: #08203f;
+  --bs-btn-active-bg: #08203f;
+  --bs-btn-active-border-color: #08203f;
+  --bs-btn-disabled-bg: #0b2e59;
+  --bs-btn-disabled-border-color: #0b2e59;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #0b2e59;
+  --bs-btn-border-color: #0b2e59;
+  --bs-btn-hover-bg: #0b2e59;
+  --bs-btn-hover-border-color: #0b2e59;
+  --bs-btn-active-bg: #0b2e59;
+  --bs-btn-active-border-color: #0b2e59;
+  --bs-btn-disabled-color: #0b2e59;
+  --bs-btn-disabled-border-color: #0b2e59;
+}
+/*link bianchi */
+.navbar-dark {
+  --bs-navbar-color: #ffffff;
+  --bs-navbar-hover-color: #cfe0f5;
+  --bs-navbar-active-color: #ffffff;
+}
+
+/*legenda della mappa: pallini colorati*/
+.pallino {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  vertical-align: middle;
+}
+
+.pallino-giallo {
+  background-color: #ffd400;
+}
+
+.pallino-arancione {
+  background-color: #ff8c00;
+}
+
+.pallino-rosso {
+  background-color: #ff0000;
+}
+
+/*colori, raggi e ombre*/
+:root {
+  --bg: #e2eaf4;
+  --card-bg: #ffffff;
+  --brand: #0b2e59;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(11, 46, 89, 0.08);
+  --shadow-hover: 0 14px 32px rgba(11, 46, 89, 0.28);
+  --bs-body-bg: var(--bg);
+}
+
+/*card morbide, senza bordo*/
+.card {
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: var(--radius);
+  --bs-card-bg: var(--card-bg);
+  box-shadow: var(--shadow);
+}
+
+/*header: fascia sfumata con logo e frase*/
+header {
+  background: radial-gradient(ellipse at center, #f8fbff 0%, var(--bg) 75%);
+}
+
+header p {
+  color: #5a6b80;
+  font-size: 0.95rem;
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+}
+
+/*card che si sollevano al passaggio del mouse*/
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: var(--shadow-hover);
+}
+
+/*mappa e ricerca*/
+.card-hover-soft {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-hover-soft:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/*comparsa graduale al caricamento*/
+@keyframes appare {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.appare {
+  animation: appare 0.5s ease backwards;
+}
+
+.appare-2 {
+  animation-delay: 0.1s;
+}
+
+.appare-3 {
+  animation-delay: 0.2s;
+}
+
+/*chi ha disattivato le animazioni nel sistema non le vede*/
+@media (prefers-reduced-motion: reduce) {
+  .appare {
+    animation: none;
+  }
+
+  .card-hover,
+  .card-hover-soft,
+  .btn {
+    transition: none;
+  }
+
+  .card-hover:hover,
+  .card-hover-soft:hover,
+  .btn:hover:not(:focus-visible) {
+    transform: none;
+  }
+}
+
+/*intestazione delle card: sfumatura del blu del brand*/
+.card-header-brand {
+  background: linear-gradient(135deg, var(--brand), #1f5fa8);
+  color: #ffffff;
 }

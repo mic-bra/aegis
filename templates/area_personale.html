@@ -1,45 +1,47 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
 {% block title %}Area personale - Aegis{% endblock %}
 
 {% block content %}
 <div class="text-center mb-4">
-    <h1>Area personale</h1>
-    <p>Ciao, {{ username }}!</p>
-    <a href="/" class="btn btn-outline-primary mt-2">Torna alla home</a>
+  <h1>Area personale</h1>
+  <p>Ciao, {{ username }}!</p>
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Torna alla home</a>
 </div>
 
 <div class="row g-3 text-start">
-    <section class="col-12 col-md-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-header text-white" style="background:#0b2e59">
-                <h2 class="h5 mb-0">Le mie segnalazioni</h2>
-            </div>
-            <div class="card-body">
-                {% if segnalazioni %}
-                <ul class="list-group list-group-flush">
-                    {% for s in segnalazioni %}
-                    <li class="list-group-item">
-                        <strong>{{ s.stazione_nome }}</strong><br>
-                        {{ s.categoria }} · gravità: {{ s.gravita }}<br>
-                        {{ s.descrizione }}
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% else %}
-                <p class="text-secondary">Non hai ancora inviato segnalazioni.</p>
-                {% endif %}
-            </div>
-        </div>
-    </section>
-    <section class="col-12 col-md-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-header text-white" style="background:#0b2e59">
-                <h2 class="h5 mb-0">Stazioni seguite</h2>
-            </div>
-            <div class="card-body">
-                <p class="text-secondary">Qui vedrai le stazioni che hai scelto di seguire.</p>
-            </div>
-        </div>
-    </section>
+  <div class="col-12 col-md-6">
+    <div class="card card-hover h-100 appare">
+      <div class="card-header card-header-brand">
+        <h2 class="h5 mb-0">Le mie segnalazioni</h2>
+      </div>
+      <div class="card-body">
+        {% if segnalazioni %}
+        <ul class="list-group list-group-flush">
+          {% for s in segnalazioni %}
+          <li class="list-group-item">
+            <strong>{{ s.stazione_nome }}</strong><br>
+            <small class="text-secondary">{{ s.categoria }} · {{ s.gravita }}</small>
+            <p class="mb-0">{{ s.descrizione }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-secondary">Non hai ancora inviato segnalazioni.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6">
+    <div class="card card-hover h-100 appare appare-2">
+      <div class="card-header card-header-brand">
+        <h2 class="h5 mb-0">Stazioni seguite</h2>
+      </div>
+      <div class="card-body">
+        <p class="text-secondary">Qui vedrai le stazioni che segui.</p>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

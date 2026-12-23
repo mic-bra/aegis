@@ -1,14 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}Conferma - Aegis{% endblock %}
 {% block content %}
-<h1>Accesso confermato</h1>
-<section class="card-accesso">
-    <h2>Benvenuto, <span id="nome-utente"></span>!</h2>
-    <p>Il tuo accesso ad Aegis è stato salvato correttamente.</p>
-    <div class="pulsanti-accesso">
-        <a href="/" class="btn-primario">Vai alla home</a>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card appare text-center">
+            <div class="card-header card-header-brand">
+                <h1 class="h4 mb-0">Accesso confermato <span aria-hidden="true">🎉</span></h1>
+            </div>
+            <div class="card-body">
+                <h2 class="h5">Benvenuto, <span id="nome-utente"></span>!</h2>
+                <p class="text-secondary">Il tuo accesso ad Aegis è stato salvato correttamente. Ora puoi segnalare problemi e seguire le tue stazioni.</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <a href="/" class="btn btn-primary">Vai alla home</a>
+                    <a href="/area-personale" class="btn btn-outline-primary">Area personale</a>
+                </div>
+            </div>
+        </div>
     </div>
-</section>
+</div>
 {% endblock %}
 {% block extra_js %}
 <script src="{{ url_for('static', filename='conferma.js') }}"></script>
